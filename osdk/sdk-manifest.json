@@ -1,0 +1,90 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.network-awai-app-kg-curator-v1",
+  "ontologyApiName": "networkAwaiAppKgCurator",
+  "ontologySha256": "4574477053fa8458bf8c9899eae4a62ba589ed769e0a699fd9fda80c01384adb",
+  "ontologyMetadataSha256": "fed9b39c0f91589a0127ec0c9f822cc52b42ff29bb4481b1ccbb6c573a63c47f",
+  "sdkTreeSha256": "22e566b3b9733bb0a1d75459c9af5f7ec167a8025ebc71feb6edb596885b4650",
+  "fileCount": 20,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "6bc0ce2e9251e64c450e7195ae8599aa08d5f06c4d8147208d899bf0e92f8558"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "4f056ae87608f59880566518ca52aabf2570a2d91e230562c7c6704a47b581e2"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "73f1eb0f42048f80c25c2f579aa05e5ab07a3445d6d6fb8b1308d631444aac25"
+    },
+    {
+      "path": "sdk/ontology/actions/compileWasmArtifact.ts",
+      "sha256": "95f5091cb5146d8a285948727ebadef854d2937a4d0380c6810dab5ebd740dc1"
+    },
+    {
+      "path": "sdk/ontology/actions/executeMigration.ts",
+      "sha256": "80874b79940f59b1dd3141c7c6779371e89ddf0d738c57f256b8e200aab1b44d"
+    },
+    {
+      "path": "sdk/ontology/actions/publishGraphVersion.ts",
+      "sha256": "63b64e6a15099948664155c7734e680bd76a5f9d5106c3ab368815e24388dcef"
+    },
+    {
+      "path": "sdk/ontology/actions/runParityTests.ts",
+      "sha256": "0201db043d25aecf3fc8a8d1e0574b43445646244192fff5faf46a4e3f9395f1"
+    },
+    {
+      "path": "sdk/ontology/actions/signPublicationManifest.ts",
+      "sha256": "93c23e86922b48e07da47a34cacab74f9b5a8c16eb927871b012f40abdee468e"
+    },
+    {
+      "path": "sdk/ontology/actions/validateKotodamaSpec.ts",
+      "sha256": "8a7524575b7e314a892f0cb993e77807e10b47332eb347614952dd7e9a538301"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "36aa7391fd622856a205449b5d4e152f53608493e1026b1b8699873149328b90"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "9d7d321fb65c61cfb0b93611af474cd3c7ea68c7e2491fe97af1de77e5b6ff04"
+    },
+    {
+      "path": "sdk/ontology/objects/KgT0Graph.ts",
+      "sha256": "a8ba66c6a37dc32686ed3691ead6606d786e0ef4644a5493f1a563b8179872fc"
+    },
+    {
+      "path": "sdk/ontology/objects/KotodamaSpec.ts",
+      "sha256": "b657a8bd5202fcfde9ab3c8b8a5c89e0fa5b2c1848630d33beeab2ada1ee79c0"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "04ee3f51f2815243c853ce7d1dda24343f1e061d48cb527bfec40b0e448dd82e"
+    },
+    {
+      "path": "sdk/ontology/objects/ParityTestSuite.ts",
+      "sha256": "4691005ac44f8f281403c885769a50e086828220075c3a1925cee250cd197090"
+    },
+    {
+      "path": "sdk/ontology/objects/PublicationManifest.ts",
+      "sha256": "e8719ad47ae26a42474f22dd8920a6438616d3ef0cf95550a190619134d1949c"
+    },
+    {
+      "path": "sdk/ontology/objects/WasmArtifact.ts",
+      "sha256": "a35b182dfd7416835fa9b47a09e820288cc1ced6d3fe17271c1fa109c4d1f555"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
