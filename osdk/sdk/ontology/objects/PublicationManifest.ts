@@ -17,24 +17,31 @@ import type {
 
 export namespace PublicationManifest {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSigned'
-    | 'manifestId'
-    | 'provenanceChainLength'
+    | 'manifestDigest'
+    | 'ontologyVerificationState'
     | 'publishedAt'
-    | 'targetAppview'
+    | 'repositoryAnchorId'
+    | 'signatureAlgorithm'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly publishedArtifacts: $SingleLinkAccessor<WasmArtifact>;
+    readonly publicationManifests: $SingleLinkAccessor<WasmArtifact>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,21 +75,15 @@ export namespace PublicationManifest {
     /**
      *   property status: active
      *
-     *   display name: 'IsSigned'
+     *   display name: 'ManifestDigest'
      */
-    readonly isSigned: $PropType['boolean'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ProvenanceChainLength'
-     */
-    readonly provenanceChainLength: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +93,15 @@ export namespace PublicationManifest {
     /**
      *   property status: active
      *
-     *   display name: 'TargetAppview'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetAppview: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SignatureAlgorithm'
+     */
+    readonly signatureAlgorithm: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +144,7 @@ export interface PublicationManifest extends $ObjectTypeDefinition {
     strictProps: PublicationManifest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PublicationManifest';
-    description: 'A manifest documenting the publication of a WASM artifact and its provenance chain.';
+    description: 'Signed manifest recording the publication of a graph version to the distribution registry.';
     displayName: 'Publication Manifest';
     icon: {
       type: 'blueprint';
@@ -146,18 +153,24 @@ export interface PublicationManifest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publishedArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
+      publicationManifests: $ObjectMetadata.Link<WasmArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,21 +204,15 @@ export interface PublicationManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSigned'
+       *   display name: 'ManifestDigest'
        */
-      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ProvenanceChainLength'
-       */
-      provenanceChainLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +222,15 @@ export interface PublicationManifest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetAppview'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetAppview: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SignatureAlgorithm'
+       */
+      signatureAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

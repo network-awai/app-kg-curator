@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.appkgcurator.ontology
+(ontology network.awai.kgcuratoraiueos.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-kg-curator")
-  (:iri-base "https://itonami.cloud/ns/app-kg-curator#")
+  (:iri-base "https://itonami.cloud/ns/kg-curator-aiueos#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :app-kg-curator/KgT0Graph
+  (class :kg-curator-aiueos/KgT0Graph
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/graphId :app-kg-curator/waveNumber :app-kg-curator/compiledAt :app-kg-curator/nodeCount :app-kg-curator/edgeCount :app-kg-curator/isPublished])
-    (:invariant "Every published WASM artifact must have a complete provenance chain with no gaps.")
-    (:meaning "Tracks the full lineage from source EDN through WASM compilation to published artifact."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/graphVersion :kg-curator-aiueos/sourceEdnPath :kg-curator-aiueos/nodeCount :kg-curator-aiueos/edgeCount :kg-curator-aiueos/compiledAt :kg-curator-aiueos/isPublished])
+    (:invariant "Every KgT0Graph.toVersion must be strictly greater than its predecessor fromVersion in any linked MigrationRecord.")
+    (:meaning "Enforces semantic version monotonicity across knowledge graph artifacts."))
 
-  (class :app-kg-curator/WasmArtifact
+  (class :kg-curator-aiueos/WasmArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/artifactId :app-kg-curator/fileName :app-kg-curator/byteSize :app-kg-curator/sha256Digest :app-kg-curator/buildTimestamp :app-kg-curator/isVerified])
-    (:invariant "All Kotodama concepts must be expressible in the S-form grammar without ambiguity.")
-    (:meaning "Encodes S-form constraints that govern ontology structure and data shape."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/artifactDigest :kg-curator-aiueos/binarySizeBytes :kg-curator-aiueos/compilerVersion :kg-curator-aiueos/provenanceDigest :kg-curator-aiueos/buildTimestamp])
+    (:invariant "Every WasmArtifact.provenanceDigest must match the SHA-256 of the corresponding aiueos/kg_t0.wasm.provenance.edn file.")
+    (:meaning "Binds WASM binary artifacts to their source EDN provenance manifests."))
 
-  (class :app-kg-curator/KotodamaSpec
+  (class :kg-curator-aiueos/KotodamaSpec
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/specId :app-kg-curator/format :app-kg-curator/conceptCount :app-kg-curator/lastModified :app-kg-curator/isValid])
-    (:invariant "Node and edge counts must match exactly between source graph and WASM-compiled representation.")
-    (:meaning "Defines equivalence conditions between source knowledge graph and compiled output."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/specVersion :kg-curator-aiueos/jsonLdPath :kg-curator-aiueos/constraintCount :kg-curator-aiueos/isValidated :kg-curator-aiueos/lastValidatedAt])
+    (:invariant "PublicationManifest.egressPermitted must be true before sign-publication-manifest action can execute.")
+    (:meaning "Enforces ADR-2608130100 green-cross egress posture on publication workflows."))
 
-  (class :app-kg-curator/ParityTestSuite
+  (class :kg-curator-aiueos/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/suiteId :app-kg-curator/testCount :app-kg-curator/passRate :app-kg-curator/lastRunAt :app-kg-curator/allPassed])
-    (:invariant "No two consecutive graph versions may differ in primary key schema without a migration record.")
-    (:meaning "Marks the version boundary where schema changes require explicit migration."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/migrationId :kg-curator-aiueos/fromVersion :kg-curator-aiueos/toVersion :kg-curator-aiueos/status :kg-curator-aiueos/startedAt :kg-curator-aiueos/completedAt])
+    (:invariant "ParityTestSuite.allPassed must be true before a KgT0Graph.isPublished flag can be set to true.")
+    (:meaning "Guarantees behavioral equivalence between EDN source and WASM-compiled graph."))
 
-  (class :app-kg-curator/MigrationRecord
+  (class :kg-curator-aiueos/ParityTestSuite
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/migrationId :app-kg-curator/fromVersion :app-kg-curator/toVersion :app-kg-curator/executedAt :app-kg-curator/isReversible])
-    (:invariant "A graph version cannot be published unless all parity tests pass and the Kotodama spec is valid.")
-    (:meaning "Enforces preconditions that must be satisfied before a graph version can be published."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/suiteName :kg-curator-aiueos/testCount :kg-curator-aiueos/passCount :kg-curator-aiueos/failCount :kg-curator-aiueos/lastRunAt :kg-curator-aiueos/allPassed])
+    (:invariant "KotodamaSpec.isValidated must be true before compile-wasm-artifact action can target the associated KgT0Graph.")
+    (:meaning "Ensures Kotodama S-form constraints are satisfied before graph compilation."))
 
-  (class :app-kg-curator/PublicationManifest
+  (class :kg-curator-aiueos/PublicationManifest
     (:extends [:kotoba/Resource])
-    (:implements [:app-kg-curator/DomainGovernedArtifact])
-    (:primary-key :app-kg-curator/entityId)
-    (:required [:app-kg-curator/entityId :app-kg-curator/manifestId :app-kg-curator/publishedAt :app-kg-curator/provenanceChainLength :app-kg-curator/isSigned :app-kg-curator/targetAppview])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kg-curator-aiueos/entityId)
+    (:required [:kg-curator-aiueos/entityId :kg-curator-aiueos/manifestDigest :kg-curator-aiueos/signatureAlgorithm :kg-curator-aiueos/publishedAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A manifest documenting the publication of a WASM artifact and its provenance chain."))
+    (:meaning "Signed manifest recording the publication of a graph version to the distribution registry."))
 
-  (relation :app-kg-curator/compiledFromGraph
-    (:from :app-kg-curator/WasmArtifact)
-    (:to :app-kg-curator/KgT0Graph)
-    (:foreign-key :app-kg-curator/entityId))
+  (relation :kg-curator-aiueos/compilesToWasm
+    (:from :kg-curator-aiueos/KgT0Graph)
+    (:to :kg-curator-aiueos/WasmArtifact)
+    (:foreign-key :kg-curator-aiueos/entityId))
 
-  (relation :app-kg-curator/governedBySpec
-    (:from :app-kg-curator/KgT0Graph)
-    (:to :app-kg-curator/KotodamaSpec)
-    (:foreign-key :app-kg-curator/entityId))
+  (relation :kg-curator-aiueos/governedBySpec
+    (:from :kg-curator-aiueos/KgT0Graph)
+    (:to :kg-curator-aiueos/KotodamaSpec)
+    (:foreign-key :kg-curator-aiueos/entityId))
 
-  (relation :app-kg-curator/validatedBySuite
-    (:from :app-kg-curator/KgT0Graph)
-    (:to :app-kg-curator/ParityTestSuite)
-    (:foreign-key :app-kg-curator/entityId))
+  (relation :kg-curator-aiueos/migratedFrom
+    (:from :kg-curator-aiueos/MigrationRecord)
+    (:to :kg-curator-aiueos/KgT0Graph)
+    (:foreign-key :kg-curator-aiueos/entityId))
 
-  (relation :app-kg-curator/migratedFromVersion
-    (:from :app-kg-curator/MigrationRecord)
-    (:to :app-kg-curator/KgT0Graph)
-    (:foreign-key :app-kg-curator/entityId))
+  (relation :kg-curator-aiueos/validatedBySuite
+    (:from :kg-curator-aiueos/KgT0Graph)
+    (:to :kg-curator-aiueos/ParityTestSuite)
+    (:foreign-key :kg-curator-aiueos/entityId))
 
-  (relation :app-kg-curator/publishedInManifest
-    (:from :app-kg-curator/WasmArtifact)
-    (:to :app-kg-curator/PublicationManifest)
-    (:foreign-key :app-kg-curator/entityId))
+  (relation :kg-curator-aiueos/publishedViaManifest
+    (:from :kg-curator-aiueos/WasmArtifact)
+    (:to :kg-curator-aiueos/PublicationManifest)
+    (:foreign-key :kg-curator-aiueos/entityId))
 
-  (action :app-kg-curator/compile-wasm-artifact
-    (:target :app-kg-curator/WasmArtifact)
+  (cross-relation :kg-curator-aiueos/kgCuratorAiueosToRepositoryAnchor
+    (:from :kg-curator-aiueos/KgT0Graph)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kg-curator-aiueos/repositoryAnchorId))
+
+  (cross-relation :kg-curator-aiueos/kgCuratorAiueosToCanonicalParent
+    (:from :kg-curator-aiueos/KgT0Graph)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kg-curator-aiueos/canonicalTargetId))
+
+  (action :kg-curator-aiueos/compile-wasm-artifact
+    (:target :kg-curator-aiueos/WasmArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger compilation of a knowledge graph source into a WASM binary artifact."))
+    (:meaning "Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking."))
 
-  (action :app-kg-curator/publish-graph-version
-    (:target :app-kg-curator/KgT0Graph)
+  (action :kg-curator-aiueos/execute-migration
+    (:target :kg-curator-aiueos/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Mark a knowledge graph version as published and available in the appview."))
+    (:meaning "Initiates and tracks a schema migration between knowledge graph versions."))
 
-  (action :app-kg-curator/run-parity-tests
-    (:target :app-kg-curator/ParityTestSuite)
+  (action :kg-curator-aiueos/publish-graph-version
+    (:target :kg-curator-aiueos/PublicationManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Execute the parity test suite against the current WASM artifact and source graph."))
+    (:meaning "Creates a signed publication manifest for a compiled graph version."))
 
-  (action :app-kg-curator/validate-kotodama-spec
-    (:target :app-kg-curator/KotodamaSpec)
+  (action :kg-curator-aiueos/run-parity-tests
+    (:target :kg-curator-aiueos/ParityTestSuite)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run schema and invariant validation against a Kotodama S-form specification."))
+    (:meaning "Executes the parity test suite to validate EDN-to-WASM compilation equivalence."))
 
-  (action :app-kg-curator/execute-migration
-    (:target :app-kg-curator/MigrationRecord)
+  (action :kg-curator-aiueos/sign-publication-manifest
+    (:target :kg-curator-aiueos/PublicationManifest)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Apply a schema or data migration between two knowledge graph versions."))
+    (:meaning "Applies a cryptographic signature to the publication manifest using the configured algorithm."))
 
-  (action :app-kg-curator/sign-publication-manifest
-    (:target :app-kg-curator/PublicationManifest)
+  (action :kg-curator-aiueos/validate-kotodama-spec
+    (:target :kg-curator-aiueos/KotodamaSpec)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Cryptographically sign a publication manifest to establish provenance integrity."))
+    (:meaning "Runs S-form constraint validation against the Kotodama specification."))
 
 )

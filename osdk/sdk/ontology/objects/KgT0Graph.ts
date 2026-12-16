@@ -3,8 +3,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WasmArtifact } from './WasmArtifact.js';
 import type { KotodamaSpec } from './KotodamaSpec.js';
-import type { ParityTestSuite } from './ParityTestSuite.js';
 import type { MigrationRecord } from './MigrationRecord.js';
+import type { ParityTestSuite } from './ParityTestSuite.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,6 +22,7 @@ import type {
 
 export namespace KgT0Graph {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'compiledAt'
     | 'createdAt'
     | 'edgeCount'
@@ -27,21 +30,31 @@ export namespace KgT0Graph {
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'graphId'
+    | 'graphVersion'
     | 'isPublished'
     | 'nodeCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceEdnPath'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'waveNumber';
+    | 'validationDigest';
 
   export interface Links {
-    readonly compiledArtifacts: $SingleLinkAccessor<WasmArtifact>;
-    readonly governingSpecs: KotodamaSpec.ObjectSet;
-    readonly migrationRecords: $SingleLinkAccessor<MigrationRecord>;
-    readonly testSuites: ParityTestSuite.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly governedGraphs: KotodamaSpec.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sourceGraph: $SingleLinkAccessor<MigrationRecord>;
+    readonly sourceGraphs: WasmArtifact.ObjectSet;
+    readonly validatedGraphs: ParityTestSuite.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -87,9 +100,9 @@ export namespace KgT0Graph {
     /**
      *   property status: active
      *
-     *   display name: 'GraphId'
+     *   display name: 'GraphVersion'
      */
-    readonly graphId: $PropType['string'] | undefined;
+    readonly graphVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -105,6 +118,24 @@ export namespace KgT0Graph {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceEdnPath'
+     */
+    readonly sourceEdnPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -114,12 +145,6 @@ export namespace KgT0Graph {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WaveNumber'
-     */
-    readonly waveNumber: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -150,7 +175,7 @@ export interface KgT0Graph extends $ObjectTypeDefinition {
     strictProps: KgT0Graph.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KgT0Graph';
-    description: 'A versioned knowledge graph artifact produced by the AIUEOS WASM compilation pipeline.';
+    description: 'Root knowledge graph artifact compiled from aiueos/kg-t0.edn EDN source into WASM binary.';
     displayName: 'Knowledge Graph T0';
     icon: {
       type: 'blueprint';
@@ -159,21 +184,29 @@ export interface KgT0Graph extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      compiledArtifacts: $ObjectMetadata.Link<WasmArtifact, false>;
-      governingSpecs: $ObjectMetadata.Link<KotodamaSpec, true>;
-      migrationRecords: $ObjectMetadata.Link<MigrationRecord, false>;
-      testSuites: $ObjectMetadata.Link<ParityTestSuite, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      governedGraphs: $ObjectMetadata.Link<KotodamaSpec, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sourceGraph: $ObjectMetadata.Link<MigrationRecord, false>;
+      sourceGraphs: $ObjectMetadata.Link<WasmArtifact, true>;
+      validatedGraphs: $ObjectMetadata.Link<ParityTestSuite, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,9 +252,9 @@ export interface KgT0Graph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GraphId'
+       *   display name: 'GraphVersion'
        */
-      graphId: $PropertyDef<'string', 'nullable', 'single'>;
+      graphVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -237,6 +270,24 @@ export interface KgT0Graph extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceEdnPath'
+       */
+      sourceEdnPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -246,12 +297,6 @@ export interface KgT0Graph extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WaveNumber'
-       */
-      waveNumber: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.KgT0Graph';
     status: 'ACTIVE';

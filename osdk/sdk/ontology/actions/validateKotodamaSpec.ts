@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace validateKotodamaSpec {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    conceptCount: {
-      displayName: 'ConceptCount';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    constraintCount: {
+      displayName: 'ConstraintCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -41,32 +47,44 @@ export namespace validateKotodamaSpec {
       nullable: false;
       type: 'string';
     };
-    format: {
-      displayName: 'Format';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isValid: {
-      displayName: 'IsValid';
+    isValidated: {
+      displayName: 'IsValidated';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastModified: {
-      displayName: 'LastModified';
+    jsonLdPath: {
+      displayName: 'JsonLdPath';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    lastValidatedAt: {
+      displayName: 'LastValidatedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    specId: {
-      displayName: 'SpecId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    specVersion: {
+      displayName: 'SpecVersion';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +104,12 @@ export namespace validateKotodamaSpec {
   };
 
   /**
-   * Run schema and invariant validation against a Kotodama S-form specification.
+   * Runs S-form constraint validation against the Kotodama specification.
    */
   export interface Params {
-    readonly conceptCount: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly constraintCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,15 +119,19 @@ export namespace validateKotodamaSpec {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly format: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isValid?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isValidated?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastModified?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly jsonLdPath: ActionParam.PrimitiveType<'string'>;
 
-    readonly specId: ActionParam.PrimitiveType<'string'>;
+    readonly lastValidatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly specVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace validateKotodamaSpec {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run schema and invariant validation against a Kotodama S-form specification.
+     * Runs S-form constraint validation against the Kotodama specification.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: validateKotodamaSpec.Params,
@@ -132,29 +156,32 @@ export namespace validateKotodamaSpec {
 }
 
 /**
- * Run schema and invariant validation against a Kotodama S-form specification.
+ * Runs S-form constraint validation against the Kotodama specification.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} conceptCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} constraintCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} format
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isValid]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastModified]
- * @param {ActionParam.PrimitiveType<"string">} specId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isValidated]
+ * @param {ActionParam.PrimitiveType<"string">} jsonLdPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastValidatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} specVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface validateKotodamaSpec extends ActionDefinition<validateKotodamaSpec.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'validateKotodamaSpec';
-    description: 'Run schema and invariant validation against a Kotodama S-form specification.';
+    description: 'Runs S-form constraint validation against the Kotodama specification.';
     displayName: 'Validate Kotodama Spec';
     modifiedEntities: {
       KotodamaSpec: {

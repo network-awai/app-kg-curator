@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-kg-curator under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objKgT0Graph = defineObject({
   apiName: "KgT0Graph",
   displayName: "Knowledge Graph T0",
   pluralDisplayName: "Knowledge Graph T0s",
-  description: "A versioned knowledge graph artifact produced by the AIUEOS WASM compilation pipeline.",
+  description: "Root knowledge graph artifact compiled from aiueos/kg-t0.edn EDN source into WASM binary.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    graphId: str(),
-    waveNumber: int(),
-    compiledAt: ts(),
+    graphVersion: str(),
+    sourceEdnPath: str(),
     nodeCount: int(),
     edgeCount: int(),
+    compiledAt: ts(),
     isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,22 +156,24 @@ export const objWasmArtifact = defineObject({
   apiName: "WasmArtifact",
   displayName: "WASM Binary Artifact",
   pluralDisplayName: "WASM Binary Artifacts",
-  description: "A compiled WebAssembly binary produced from the AIUEOS knowledge graph source.",
+  description: "Compiled WebAssembly binary produced from the knowledge graph EDN source, with provenance tracking.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactId: str(),
-    fileName: str(),
-    byteSize: int(),
-    sha256Digest: str(),
+    artifactDigest: str(),
+    binarySizeBytes: int(),
+    compilerVersion: str(),
+    provenanceDigest: str(),
     buildTimestamp: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,45 +183,24 @@ export const objKotodamaSpec = defineObject({
   apiName: "KotodamaSpec",
   displayName: "Kotodama S-Form Specification",
   pluralDisplayName: "Kotodama S-Form Specifications",
-  description: "A Kotodama S-form specification document governing ontology and data constraints.",
+  description: "Kotodama S-form ontology specification governing knowledge graph schema constraints and validation rules.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    specId: str(),
-    format: str(),
-    conceptCount: int(),
-    lastModified: ts(),
-    isValid: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objParityTestSuite = defineObject({
-  apiName: "ParityTestSuite",
-  displayName: "Parity Test Suite",
-  pluralDisplayName: "Parity Test Suites",
-  description: "A collection of tests verifying equivalence between source knowledge graph and compiled WASM output.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    suiteId: str(),
-    testCount: int(),
-    passRate: dbl(),
-    lastRunAt: ts(),
-    allPassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    specVersion: str(),
+    jsonLdPath: str(),
+    constraintCount: int(),
+    isValidated: bool(),
+    lastValidatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -182,7 +210,7 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record tracking schema or data migration between knowledge graph versions.",
+  description: "Record of a knowledge graph schema migration executed via the migration.edn pipeline.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -191,12 +219,44 @@ export const objMigrationRecord = defineObject({
     migrationId: str(),
     fromVersion: str(),
     toVersion: str(),
-    executedAt: ts(),
-    isReversible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    status: str(),
+    startedAt: ts(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objParityTestSuite = defineObject({
+  apiName: "ParityTestSuite",
+  displayName: "Parity Test Suite",
+  pluralDisplayName: "Parity Test Suites",
+  description: "Collection of parity tests validating equivalence between EDN source and WASM-compiled graph output.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    suiteName: str(),
+    testCount: int(),
+    passCount: int(),
+    failCount: int(),
+    lastRunAt: ts(),
+    allPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,30 +266,31 @@ export const objPublicationManifest = defineObject({
   apiName: "PublicationManifest",
   displayName: "Publication Manifest",
   pluralDisplayName: "Publication Manifests",
-  description: "A manifest documenting the publication of a WASM artifact and its provenance chain.",
+  description: "Signed manifest recording the publication of a graph version to the distribution registry.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    manifestId: str(),
+    manifestDigest: str(),
+    signatureAlgorithm: str(),
     publishedAt: ts(),
-    provenanceChainLength: int(),
-    isSigned: bool(),
-    targetAppview: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCompiledFromGraph = defineLink({
-  apiName: "compiledFromGraph",
+export const linkCompilesToWasm = defineLink({
+  apiName: "compilesToWasm",
   one: {
-    object: objWasmArtifact,
+    object: objKgT0Graph,
     metadata: {
       apiName: "sourceGraphs",
       displayName: "sourceGraphs",
@@ -238,7 +299,7 @@ export const linkCompiledFromGraph = defineLink({
     },
   },
   toMany: {
-    object: objKgT0Graph,
+    object: objWasmArtifact,
     metadata: {
       apiName: "compiledArtifacts",
       displayName: "compiledArtifacts",
@@ -254,18 +315,41 @@ export const linkGovernedBySpec = defineLink({
   one: {
     object: objKgT0Graph,
     metadata: {
-      apiName: "governingSpecs",
-      displayName: "governingSpecs",
-      pluralDisplayName: "governingSpecs",
+      apiName: "governedGraphs",
+      displayName: "governedGraphs",
+      pluralDisplayName: "governedGraphs",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objKotodamaSpec,
     metadata: {
-      apiName: "governedGraphs",
-      displayName: "governedGraphs",
-      pluralDisplayName: "governedGraphs",
+      apiName: "governingSpecs",
+      displayName: "governingSpecs",
+      pluralDisplayName: "governingSpecs",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigratedFrom = defineLink({
+  apiName: "migratedFrom",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "migrationRecords",
+      displayName: "migrationRecords",
+      pluralDisplayName: "migrationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKgT0Graph,
+    metadata: {
+      apiName: "sourceGraph",
+      displayName: "sourceGraph",
+      pluralDisplayName: "sourceGraph",
       visibility: "NORMAL",
     },
   },
@@ -277,60 +361,28 @@ export const linkValidatedBySuite = defineLink({
   one: {
     object: objKgT0Graph,
     metadata: {
-      apiName: "testSuites",
-      displayName: "testSuites",
-      pluralDisplayName: "testSuites",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objParityTestSuite,
-    metadata: {
       apiName: "validatedGraphs",
       displayName: "validatedGraphs",
       pluralDisplayName: "validatedGraphs",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkMigratedFromVersion = defineLink({
-  apiName: "migratedFromVersion",
-  one: {
-    object: objMigrationRecord,
-    metadata: {
-      apiName: "sourceGraphs",
-      displayName: "sourceGraphs",
-      pluralDisplayName: "sourceGraphs",
-      visibility: "NORMAL",
-    },
-  },
   toMany: {
-    object: objKgT0Graph,
+    object: objParityTestSuite,
     metadata: {
-      apiName: "migrationRecords",
-      displayName: "migrationRecords",
-      pluralDisplayName: "migrationRecords",
+      apiName: "validationSuites",
+      displayName: "validationSuites",
+      pluralDisplayName: "validationSuites",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPublishedInManifest = defineLink({
-  apiName: "publishedInManifest",
+export const linkPublishedViaManifest = defineLink({
+  apiName: "publishedViaManifest",
   one: {
     object: objWasmArtifact,
-    metadata: {
-      apiName: "publicationManifests",
-      displayName: "publicationManifests",
-      pluralDisplayName: "publicationManifests",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objPublicationManifest,
     metadata: {
       apiName: "publishedArtifacts",
       displayName: "publishedArtifacts",
@@ -338,77 +390,75 @@ export const linkPublishedInManifest = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objPublicationManifest,
+    metadata: {
+      apiName: "publicationManifests",
+      displayName: "publicationManifests",
+      pluralDisplayName: "publicationManifests",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kgCuratorAiueosToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kgCuratorAiueosGovernedRecords",
+      displayName: "kgCuratorAiueosGovernedRecords",
+      pluralDisplayName: "kgCuratorAiueosGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKgT0Graph,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kgCuratorAiueosToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kgCuratorAiueosDomainItems",
+      displayName: "kgCuratorAiueosDomainItems",
+      pluralDisplayName: "kgCuratorAiueosDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objKgT0Graph,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCompileWasmArtifact = defineCreateObjectAction({
   objectType: objWasmArtifact,
   apiName: "compile-wasm-artifact",
   displayName: "Compile WASM Artifact",
-  description: "Trigger compilation of a knowledge graph source into a WASM binary artifact.",
+  description: "Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactId: reqStr(),
-    fileName: reqStr(),
-    byteSize: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionPublishGraphVersion = defineCreateObjectAction({
-  objectType: objKgT0Graph,
-  apiName: "publish-graph-version",
-  displayName: "Publish Graph Version",
-  description: "Mark a knowledge graph version as published and available in the appview.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    graphId: reqStr(),
-    waveNumber: reqInt(),
-    compiledAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRunParityTests = defineCreateObjectAction({
-  objectType: objParityTestSuite,
-  apiName: "run-parity-tests",
-  displayName: "Run Parity Tests",
-  description: "Execute the parity test suite against the current WASM artifact and source graph.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    suiteId: reqStr(),
-    testCount: reqInt(),
-    passRate: reqDbl(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionValidateKotodamaSpec = defineCreateObjectAction({
-  objectType: objKotodamaSpec,
-  apiName: "validate-kotodama-spec",
-  displayName: "Validate Kotodama Spec",
-  description: "Run schema and invariant validation against a Kotodama S-form specification.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    specId: reqStr(),
-    format: reqStr(),
-    conceptCount: reqInt(),
+    artifactDigest: reqStr(),
+    binarySizeBytes: reqInt(),
+    compilerVersion: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -421,7 +471,7 @@ export const actionExecuteMigration = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "execute-migration",
   displayName: "Execute Migration",
-  description: "Apply a schema or data migration between two knowledge graph versions.",
+  description: "Initiates and tracks a schema migration between knowledge graph versions.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -436,17 +486,74 @@ export const actionExecuteMigration = defineCreateObjectAction({
   },
 });
 
+export const actionPublishGraphVersion = defineCreateObjectAction({
+  objectType: objPublicationManifest,
+  apiName: "publish-graph-version",
+  displayName: "Publish Graph Version",
+  description: "Creates a signed publication manifest for a compiled graph version.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    manifestDigest: reqStr(),
+    signatureAlgorithm: reqStr(),
+    publishedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRunParityTests = defineCreateObjectAction({
+  objectType: objParityTestSuite,
+  apiName: "run-parity-tests",
+  displayName: "Run Parity Tests",
+  description: "Executes the parity test suite to validate EDN-to-WASM compilation equivalence.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    suiteName: reqStr(),
+    testCount: reqInt(),
+    passCount: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionSignPublicationManifest = defineCreateObjectAction({
   objectType: objPublicationManifest,
   apiName: "sign-publication-manifest",
   displayName: "Sign Publication Manifest",
-  description: "Cryptographically sign a publication manifest to establish provenance integrity.",
+  description: "Applies a cryptographic signature to the publication manifest using the configured algorithm.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    manifestId: reqStr(),
+    manifestDigest: reqStr(),
+    signatureAlgorithm: reqStr(),
     publishedAt: reqTs(),
-    provenanceChainLength: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionValidateKotodamaSpec = defineCreateObjectAction({
+  objectType: objKotodamaSpec,
+  apiName: "validate-kotodama-spec",
+  displayName: "Validate Kotodama Spec",
+  description: "Runs S-form constraint validation against the Kotodama specification.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    specVersion: reqStr(),
+    jsonLdPath: reqStr(),
+    constraintCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

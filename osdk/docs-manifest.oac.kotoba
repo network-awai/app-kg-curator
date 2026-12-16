@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-kg-curator
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.kgcuratoraiueos.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-kg-curator")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 3448)
+    (:md/sha256 "0ab37f37fd8fd4c1a18459193aaf72fdeaa57aa93424040bbb0d15c3391dcf00"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "docs/kg-t0-aiueos-dapp.md")
+    (:md/role :doc)
+    (:md/bytes 2435)
+    (:md/sha256 "6aa3aa85be1b052ef8bacda973522e5910187e73fc1dbfaebdc0a07952b895c0"))
+
+)
