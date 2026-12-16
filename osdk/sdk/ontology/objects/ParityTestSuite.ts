@@ -18,20 +18,24 @@ import type {
 export namespace ParityTestSuite {
   export type PropertyKeys =
     | 'allPassed'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'failCount'
     | 'governanceStatus'
     | 'lastRunAt'
-    | 'passRate'
-    | 'suiteId'
+    | 'ontologyVerificationState'
+    | 'passCount'
+    | 'repositoryAnchorId'
+    | 'suiteName'
     | 'testCount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly validatedGraphs: $SingleLinkAccessor<KgT0Graph>;
+    readonly validationSuites: $SingleLinkAccessor<KgT0Graph>;
   }
 
   export interface Props {
@@ -41,6 +45,12 @@ export namespace ParityTestSuite {
      *   display name: 'AllPassed'
      */
     readonly allPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,6 +78,12 @@ export namespace ParityTestSuite {
     /**
      *   property status: active
      *
+     *   display name: 'FailCount'
+     */
+    readonly failCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -80,15 +96,27 @@ export namespace ParityTestSuite {
     /**
      *   property status: active
      *
-     *   display name: 'PassRate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly passRate: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuiteId'
+     *   display name: 'PassCount'
      */
-    readonly suiteId: $PropType['string'] | undefined;
+    readonly passCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SuiteName'
+     */
+    readonly suiteName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface ParityTestSuite extends $ObjectTypeDefinition {
     strictProps: ParityTestSuite.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ParityTestSuite';
-    description: 'A collection of tests verifying equivalence between source knowledge graph and compiled WASM output.';
+    description: 'Collection of parity tests validating equivalence between EDN source and WASM-compiled graph output.';
     displayName: 'Parity Test Suite';
     icon: {
       type: 'blueprint';
@@ -146,13 +174,13 @@ export interface ParityTestSuite extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedGraphs: $ObjectMetadata.Link<KgT0Graph, false>;
+      validationSuites: $ObjectMetadata.Link<KgT0Graph, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +192,12 @@ export interface ParityTestSuite extends $ObjectTypeDefinition {
        *   display name: 'AllPassed'
        */
       allPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,6 +225,12 @@ export interface ParityTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FailCount'
+       */
+      failCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,15 +243,27 @@ export interface ParityTestSuite extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PassRate'
+       *   display name: 'OntologyVerificationState'
        */
-      passRate: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuiteId'
+       *   display name: 'PassCount'
        */
-      suiteId: $PropertyDef<'string', 'nullable', 'single'>;
+      passCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SuiteName'
+       */
+      suiteName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -12,9 +12,11 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  RepositoryAnchor,
   KgT0Graph,
   KotodamaSpec,
   MigrationRecord,
+  SekaiShushuDomain,
   ParityTestSuite,
   PublicationManifest,
   WasmArtifact,

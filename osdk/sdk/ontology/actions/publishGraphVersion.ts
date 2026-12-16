@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishGraphVersion {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    compiledAt: {
-      displayName: 'CompiledAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    edgeCount: {
-      displayName: 'EdgeCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,23 +47,35 @@ export namespace publishGraphVersion {
       nullable: false;
       type: 'string';
     };
-    graphId: {
-      displayName: 'GraphId';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isPublished: {
-      displayName: 'IsPublished';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    nodeCount: {
-      displayName: 'NodeCount';
+    publishedAt: {
+      displayName: 'PublishedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    signatureAlgorithm: {
+      displayName: 'SignatureAlgorithm';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,23 +89,15 @@ export namespace publishGraphVersion {
       nullable: false;
       type: 'string';
     };
-    waveNumber: {
-      displayName: 'WaveNumber';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
   };
 
   /**
-   * Mark a knowledge graph version as published and available in the appview.
+   * Creates a signed publication manifest for a compiled graph version.
    */
   export interface Params {
-    readonly compiledAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly edgeCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -109,23 +107,25 @@ export namespace publishGraphVersion {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly graphId: ActionParam.PrimitiveType<'string'>;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly nodeCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signatureAlgorithm: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly waveNumber: ActionParam.PrimitiveType<'integer'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a knowledge graph version as published and available in the appview.
+     * Creates a signed publication manifest for a compiled graph version.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishGraphVersion.Params,
@@ -140,33 +140,33 @@ export namespace publishGraphVersion {
 }
 
 /**
- * Mark a knowledge graph version as published and available in the appview.
+ * Creates a signed publication manifest for a compiled graph version.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} compiledAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [edgeCount]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} graphId
- * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
- * @param {ActionParam.PrimitiveType<"integer">} [nodeCount]
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} signatureAlgorithm
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} waveNumber
  */
 export interface publishGraphVersion extends ActionDefinition<publishGraphVersion.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishGraphVersion';
-    description: 'Mark a knowledge graph version as published and available in the appview.';
+    description: 'Creates a signed publication manifest for a compiled graph version.';
     displayName: 'Publish Graph Version';
     modifiedEntities: {
-      KgT0Graph: {
+      PublicationManifest: {
         created: true;
         modified: false;
       };

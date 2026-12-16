@@ -11,11 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace compileWasmArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactId: {
-      displayName: 'ArtifactId';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    binarySizeBytes: {
+      displayName: 'BinarySizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     buildTimestamp: {
       displayName: 'BuildTimestamp';
@@ -23,11 +29,17 @@ export namespace compileWasmArtifact {
       nullable: true;
       type: 'timestamp';
     };
-    byteSize: {
-      displayName: 'ByteSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compilerVersion: {
+      displayName: 'CompilerVersion';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,26 +65,26 @@ export namespace compileWasmArtifact {
       nullable: false;
       type: 'string';
     };
-    fileName: {
-      displayName: 'FileName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    sha256Digest: {
-      displayName: 'Sha256Digest';
+    provenanceDigest: {
+      displayName: 'ProvenanceDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -92,14 +104,18 @@ export namespace compileWasmArtifact {
   };
 
   /**
-   * Trigger compilation of a knowledge graph source into a WASM binary artifact.
+   * Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking.
    */
   export interface Params {
-    readonly artifactId: ActionParam.PrimitiveType<'string'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly binarySizeBytes: ActionParam.PrimitiveType<'integer'>;
 
     readonly buildTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compilerVersion: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -109,13 +125,13 @@ export namespace compileWasmArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly fileName: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sha256Digest?: ActionParam.PrimitiveType<'string'> | null;
+    readonly provenanceDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace compileWasmArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger compilation of a knowledge graph source into a WASM binary artifact.
+     * Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileWasmArtifact.Params,
@@ -140,30 +156,32 @@ export namespace compileWasmArtifact {
 }
 
 /**
- * Trigger compilation of a knowledge graph source into a WASM binary artifact.
+ * Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactId
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"integer">} binarySizeBytes
  * @param {ActionParam.PrimitiveType<"timestamp">} [buildTimestamp]
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} compilerVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} fileName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} [sha256Digest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [provenanceDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileWasmArtifact extends ActionDefinition<compileWasmArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileWasmArtifact';
-    description: 'Trigger compilation of a knowledge graph source into a WASM binary artifact.';
+    description: 'Compiles the source EDN knowledge graph into a WASM binary artifact with provenance tracking.';
     displayName: 'Compile WASM Artifact';
     modifiedEntities: {
       WasmArtifact: {

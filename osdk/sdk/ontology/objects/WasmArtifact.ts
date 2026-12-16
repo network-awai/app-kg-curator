@@ -18,32 +18,40 @@ import type {
 
 export namespace WasmArtifact {
   export type PropertyKeys =
-    | 'artifactId'
+    | 'artifactDigest'
+    | 'binarySizeBytes'
     | 'buildTimestamp'
-    | 'byteSize'
+    | 'canonicalTargetId'
+    | 'compilerVersion'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fileName'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'sha256Digest'
+    | 'ontologyVerificationState'
+    | 'provenanceDigest'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly publicationManifests: PublicationManifest.ObjectSet;
-    readonly sourceGraphs: KgT0Graph.ObjectSet;
+    readonly compiledArtifacts: $SingleLinkAccessor<KgT0Graph>;
+    readonly publishedArtifacts: PublicationManifest.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactId'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactId: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BinarySizeBytes'
+     */
+    readonly binarySizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -53,9 +61,15 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompilerVersion'
+     */
+    readonly compilerVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,27 +97,27 @@ export namespace WasmArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'FileName'
-     */
-    readonly fileName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Digest'
+     *   display name: 'ProvenanceDigest'
      */
-    readonly sha256Digest: $PropType['string'] | undefined;
+    readonly provenanceDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +160,7 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     strictProps: WasmArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmArtifact';
-    description: 'A compiled WebAssembly binary produced from the AIUEOS knowledge graph source.';
+    description: 'Compiled WebAssembly binary produced from the knowledge graph EDN source, with provenance tracking.';
     displayName: 'WASM Binary Artifact';
     icon: {
       type: 'blueprint';
@@ -155,14 +169,14 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      publicationManifests: $ObjectMetadata.Link<PublicationManifest, true>;
-      sourceGraphs: $ObjectMetadata.Link<KgT0Graph, true>;
+      compiledArtifacts: $ObjectMetadata.Link<KgT0Graph, false>;
+      publishedArtifacts: $ObjectMetadata.Link<PublicationManifest, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +185,15 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactId'
+       *   display name: 'ArtifactDigest'
        */
-      artifactId: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BinarySizeBytes'
+       */
+      binarySizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +203,15 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompilerVersion'
+       */
+      compilerVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -213,27 +239,27 @@ export interface WasmArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FileName'
-       */
-      fileName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Digest'
+       *   display name: 'ProvenanceDigest'
        */
-      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
+      provenanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,30 +17,39 @@ import type {
 
 export namespace KotodamaSpec {
   export type PropertyKeys =
-    | 'conceptCount'
+    | 'canonicalTargetId'
+    | 'constraintCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'format'
     | 'governanceStatus'
-    | 'isValid'
-    | 'lastModified'
-    | 'specId'
+    | 'isValidated'
+    | 'jsonLdPath'
+    | 'lastValidatedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'specVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governedGraphs: $SingleLinkAccessor<KgT0Graph>;
+    readonly governingSpecs: $SingleLinkAccessor<KgT0Graph>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConceptCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly conceptCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConstraintCount'
+     */
+    readonly constraintCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +77,45 @@ export namespace KotodamaSpec {
     /**
      *   property status: active
      *
-     *   display name: 'Format'
-     */
-    readonly format: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'IsValidated'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly isValidated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'JsonLdPath'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly jsonLdPath: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SpecId'
+     *   display name: 'LastValidatedAt'
      */
-    readonly specId: $PropType['string'] | undefined;
+    readonly lastValidatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SpecVersion'
+     */
+    readonly specVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     strictProps: KotodamaSpec.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotodamaSpec';
-    description: 'A Kotodama S-form specification document governing ontology and data constraints.';
+    description: 'Kotodama S-form ontology specification governing knowledge graph schema constraints and validation rules.';
     displayName: 'Kotodama S-Form Specification';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governedGraphs: $ObjectMetadata.Link<KgT0Graph, false>;
+      governingSpecs: $ObjectMetadata.Link<KgT0Graph, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,15 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConceptCount'
+       *   display name: 'CanonicalTargetId'
        */
-      conceptCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConstraintCount'
+       */
+      constraintCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +218,45 @@ export interface KotodamaSpec extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Format'
-       */
-      format: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'IsValidated'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isValidated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'JsonLdPath'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      jsonLdPath: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SpecId'
+       *   display name: 'LastValidatedAt'
        */
-      specId: $PropertyDef<'string', 'nullable', 'single'>;
+      lastValidatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SpecVersion'
+       */
+      specVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

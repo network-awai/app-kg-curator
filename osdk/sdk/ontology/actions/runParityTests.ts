@@ -17,6 +17,12 @@ export namespace runParityTests {
       nullable: true;
       type: 'boolean';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,6 +47,12 @@ export namespace runParityTests {
       nullable: false;
       type: 'string';
     };
+    failCount: {
+      displayName: 'FailCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,14 +65,26 @@ export namespace runParityTests {
       nullable: true;
       type: 'timestamp';
     };
-    passRate: {
-      displayName: 'PassRate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    passCount: {
+      displayName: 'PassCount';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
     };
-    suiteId: {
-      displayName: 'SuiteId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    suiteName: {
+      displayName: 'SuiteName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,10 +110,12 @@ export namespace runParityTests {
   };
 
   /**
-   * Execute the parity test suite against the current WASM artifact and source graph.
+   * Executes the parity test suite to validate EDN-to-WASM compilation equivalence.
    */
   export interface Params {
     readonly allPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -99,13 +125,19 @@ export namespace runParityTests {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly failCount?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly passRate: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly suiteId: ActionParam.PrimitiveType<'string'>;
+    readonly passCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly suiteName: ActionParam.PrimitiveType<'string'>;
 
     readonly testCount: ActionParam.PrimitiveType<'integer'>;
 
@@ -117,7 +149,7 @@ export namespace runParityTests {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute the parity test suite against the current WASM artifact and source graph.
+     * Executes the parity test suite to validate EDN-to-WASM compilation equivalence.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runParityTests.Params,
@@ -132,21 +164,25 @@ export namespace runParityTests {
 }
 
 /**
- * Execute the parity test suite against the current WASM artifact and source graph.
+ * Executes the parity test suite to validate EDN-to-WASM compilation equivalence.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"boolean">} [allPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} [failCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"double">} passRate
- * @param {ActionParam.PrimitiveType<"string">} suiteId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"integer">} passCount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} suiteName
  * @param {ActionParam.PrimitiveType<"integer">} testCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace runParityTests {
 export interface runParityTests extends ActionDefinition<runParityTests.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runParityTests';
-    description: 'Execute the parity test suite against the current WASM artifact and source graph.';
+    description: 'Executes the parity test suite to validate EDN-to-WASM compilation equivalence.';
     displayName: 'Run Parity Tests';
     modifiedEntities: {
       ParityTestSuite: {

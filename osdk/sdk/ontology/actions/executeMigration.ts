@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeMigration {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,12 +40,6 @@ export namespace executeMigration {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    executedAt: {
-      displayName: 'ExecutedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -53,16 +59,34 @@ export namespace executeMigration {
       nullable: false;
       type: 'string';
     };
-    isReversible: {
-      displayName: 'IsReversible';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     migrationId: {
       displayName: 'MigrationId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     toVersion: {
@@ -86,16 +110,18 @@ export namespace executeMigration {
   };
 
   /**
-   * Apply a schema or data migration between two knowledge graph versions.
+   * Initiates and tracks a schema migration between knowledge graph versions.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly executedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -103,9 +129,15 @@ export namespace executeMigration {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReversible?: ActionParam.PrimitiveType<'boolean'> | null;
-
     readonly migrationId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly toVersion: ActionParam.PrimitiveType<'string'>;
 
@@ -117,7 +149,7 @@ export namespace executeMigration {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Apply a schema or data migration between two knowledge graph versions.
+     * Initiates and tracks a schema migration between knowledge graph versions.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeMigration.Params,
@@ -132,21 +164,25 @@ export namespace executeMigration {
 }
 
 /**
- * Apply a schema or data migration between two knowledge graph versions.
+ * Initiates and tracks a schema migration between knowledge graph versions.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"timestamp">} [executedAt]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} fromVersion
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReversible]
  * @param {ActionParam.PrimitiveType<"string">} migrationId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [status]
  * @param {ActionParam.PrimitiveType<"string">} toVersion
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +190,7 @@ export namespace executeMigration {
 export interface executeMigration extends ActionDefinition<executeMigration.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeMigration';
-    description: 'Apply a schema or data migration between two knowledge graph versions.';
+    description: 'Initiates and tracks a schema migration between knowledge graph versions.';
     displayName: 'Execute Migration';
     modifiedEntities: {
       MigrationRecord: {

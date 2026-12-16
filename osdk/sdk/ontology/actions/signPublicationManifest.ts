@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace signPublicationManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,23 +47,17 @@ export namespace signPublicationManifest {
       nullable: false;
       type: 'string';
     };
-    isSigned: {
-      displayName: 'IsSigned';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    manifestId: {
-      displayName: 'ManifestId';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    provenanceChainLength: {
-      displayName: 'ProvenanceChainLength';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     publishedAt: {
       displayName: 'PublishedAt';
@@ -65,10 +65,16 @@ export namespace signPublicationManifest {
       nullable: false;
       type: 'timestamp';
     };
-    targetAppview: {
-      displayName: 'TargetAppview';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
+      type: 'string';
+    };
+    signatureAlgorithm: {
+      displayName: 'SignatureAlgorithm';
+      multiplicity: false;
+      nullable: false;
       type: 'string';
     };
     updatedAt: {
@@ -86,9 +92,11 @@ export namespace signPublicationManifest {
   };
 
   /**
-   * Cryptographically sign a publication manifest to establish provenance integrity.
+   * Applies a cryptographic signature to the publication manifest using the configured algorithm.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +107,15 @@ export namespace signPublicationManifest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSigned?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly manifestId: ActionParam.PrimitiveType<'string'>;
-
-    readonly provenanceChainLength: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly targetAppview?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly signatureAlgorithm: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +125,7 @@ export namespace signPublicationManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Cryptographically sign a publication manifest to establish provenance integrity.
+     * Applies a cryptographic signature to the publication manifest using the configured algorithm.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: signPublicationManifest.Params,
@@ -132,29 +140,30 @@ export namespace signPublicationManifest {
 }
 
 /**
- * Cryptographically sign a publication manifest to establish provenance integrity.
+ * Applies a cryptographic signature to the publication manifest using the configured algorithm.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSigned]
- * @param {ActionParam.PrimitiveType<"string">} manifestId
- * @param {ActionParam.PrimitiveType<"integer">} provenanceChainLength
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
- * @param {ActionParam.PrimitiveType<"string">} [targetAppview]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} signatureAlgorithm
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface signPublicationManifest extends ActionDefinition<signPublicationManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'signPublicationManifest';
-    description: 'Cryptographically sign a publication manifest to establish provenance integrity.';
+    description: 'Applies a cryptographic signature to the publication manifest using the configured algorithm.';
     displayName: 'Sign Publication Manifest';
     modifiedEntities: {
       PublicationManifest: {
